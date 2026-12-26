@@ -51,6 +51,13 @@ mkdir build && cmake -B build . && cmake --build build
 ```
 Build artifacts would be inside ``build/`` directory, for unix like systems it would be ``qwprogs.so``.
 
+CI treats warnings as errors for native KTX, the bundled q3asm, QVM and
+CSQC. To enable the same checks locally, configure with
+`-DKTX_WARNINGS_AS_ERRORS=ON` or set `KTX_WARNINGS_AS_ERRORS=ON` before
+the first configuration. Use `-DKTX_WARNINGS_AS_ERRORS=OFF` to turn them
+off again. CMake 4.0 and later also treat linker warnings as errors on
+supported linkers. The checks do not apply to building external compilers.
+
 You can also use ``build_cmake.sh`` script, it mostly suitable for cross compilation
 and probably useless for experienced CMake user.
 Some examples:
