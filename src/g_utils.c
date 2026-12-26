@@ -2835,6 +2835,70 @@ void visible_to(gedict_t *viewer, gedict_t *first, int len, byte *visible)
 	trap_VisibleTo(NUM_FOR_EDICT(viewer), NUM_FOR_EDICT(first), len, visible);
 }
 
+// Limit userinfo offsets while reading the digits, before atoi could overflow.
+int CenterPrintOffset(gedict_t *ed, char *key)
+{
+	const int limit = 1000;
+	char value[128];
+	const char *s = infokey(ed, key, value, sizeof(value));
+	int offset = 0;
+	qbool negative;
+
+	while (*s && (unsigned char)*s <= ' ')
+	{
+		s++;
+	}
+
+	negative = (*s == '-');
+	if (negative || *s == '+')
+	{
+		s++;
+	}
+
+	while (*s >= '0' && *s <= '9')
+	{
+		offset = offset * 10 + (*s++ - '0');
+		if (offset >= limit)
+		{
+			return negative ? -limit : limit;
+		}
+	}
+
+	return negative ? -offset : offset;
+}
+
+// Callers use the sign to choose leading or trailing padding.
+void AppendPadding(char *buf, int size, char ch, int amount)
+{
+	size_t offset;
+	int room;
+
+	if (size <= 0 || !amount)
+	{
+		return;
+	}
+
+	offset = strlen(buf);
+	if (offset >= (size_t)size)
+	{
+		return;
+	}
+
+	// Clamp before negating so INT_MIN is safe.
+	room = size - (int)offset - 1;
+	if (amount < -room || amount > room)
+	{
+		amount = room;
+	}
+	else if (amount < 0)
+	{
+		amount = -amount;
+	}
+
+	memset(buf + offset, ch, amount);
+	buf[offset + amount] = 0;
+}
+
 // QVM printf does not support dynamic string precision.
 char* make_dots(char *dots, size_t dots_len, size_t cmd_max_len, const char *cmd)
 {

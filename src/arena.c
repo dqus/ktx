@@ -476,7 +476,8 @@ qbool readytostart(void)
 
 void PrintStats(gedict_t *who)
 {
-	int i, owner = EDICT_TO_PROG(who);
+	int lra, owner = EDICT_TO_PROG(who);
+	char stats[128];
 	char buf[1024] =
 		{ 0 };
 	gedict_t *winner = getWinner(), *loser = getLoser(), *motd;
@@ -494,26 +495,22 @@ void PrintStats(gedict_t *who)
 		}
 	}
 
-	if ((i = iKey(who, "lra")) > 0)
+	lra = CenterPrintOffset(who, "lra");
+	if (lra > 0)
 	{
-		i = bound(0, i, sizeof(buf) - 1);
-		memset((void*) buf, (int)'\n', i);
-		buf[i] = 0;
+		// Rocket Arena historically doubles the leading newlines.
+		AppendPadding(buf, sizeof(buf), '\n', 2 * lra);
 	}
 
-	strlcat(buf,
-			va("%s%.10s %3d:%3d       %.10s %3d:%3d           ", buf, getname(winner),
-				(int)winner->s.v.armorvalue, (int)winner->s.v.health, getname(loser),
-				(int)loser->s.v.armorvalue, (int)loser->s.v.health),
-			sizeof(buf));
+	// QVM snprintf ignores the buffer size. This format needs at most 87 bytes including the NUL.
+	snprintf(stats, sizeof(stats), "%.10s %3d:%3d       %.10s %3d:%3d           ",
+			getname(winner), (int)winner->s.v.armorvalue, (int)winner->s.v.health,
+			getname(loser), (int)loser->s.v.armorvalue, (int)loser->s.v.health);
+	strlcat(buf, stats, sizeof(buf));
 
-	if ((i = iKey(who, "lra")) < 0)
+	if (lra < 0)
 	{
-		int offset = strlen(buf);
-
-		i = bound(0, -i, (int)sizeof(buf) - offset - 1);
-		memset((void*)(buf + offset), (int)'\n', i);
-		buf[i + offset] = 0;
+		AppendPadding(buf, sizeof(buf), '\n', lra);
 	}
 
 	if (!motd && match_in_progress != 1)

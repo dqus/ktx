@@ -4112,14 +4112,15 @@ ok:
 		kn = bp->netname;
 	}
 
-	ln = iKey(self, "ln");
-	ln = (iKey(self, "ktpl") ? abs(ln + 2) : ln); // NOTE: ktpro does't allow negative "ln", muhaha
-
-	if ((i = ln) > 0)
+	ln = CenterPrintOffset(self, "ln");
+	if (iKey(self, "ktpl"))
 	{
-		i = bound(0, i, sizeof(buf) - 1);
-		memset((void*) buf, (int)'\n', i);
-		buf[i] = 0;
+		ln = abs(ln + 2); // KTPro only allows leading newlines.
+	}
+
+	if (ln > 0)
+	{
+		AppendPadding(buf, sizeof(buf), '\n', ln);
 	}
 
 	if (match_in_progress != 2)	// simple shownick in prewar
@@ -4135,13 +4136,9 @@ ok:
 				sizeof(buf));
 	}
 
-	if ((i = ln) < 0)
+	if (ln < 0)
 	{
-		int offset = strlen(buf);
-
-		i = bound(0, -i, (int)sizeof(buf) - offset - 1);
-		memset((void*)(buf + offset), (int)'\n', i);
-		buf[i + offset] = 0;
+		AppendPadding(buf, sizeof(buf), '\n', ln);
 	}
 
 	G_centerprint(self, "%s", buf);
