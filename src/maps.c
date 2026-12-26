@@ -107,13 +107,12 @@ void GetCustomEntityMapsForDirectory(char *directory)
 		if (sep)
 		{
 			int baseMapFound = 0, duplicateFound = 0;
-			int mapNameLength;
+			size_t mapNameLength = (size_t)(sep - s);
 
 			// copy
 			strlcpy(name, s, len < sizeof(name) ? len + 1 : sizeof(name));
 
 			// The server could have mapName#entName.ent in more than one directory, so check here for duplicates
-			mapNameLength = sep - s;
 			if (mapNameLength > 0)
 			{
 				for (m = 0; m < maps_cnt; ++m)
