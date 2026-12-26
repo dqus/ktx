@@ -498,8 +498,7 @@ void PrintStats(gedict_t *who)
 	lra = CenterPrintOffset(who, "lra");
 	if (lra > 0)
 	{
-		// Rocket Arena historically doubles the leading newlines.
-		AppendPadding(buf, sizeof(buf), '\n', 2 * lra);
+		AppendPadding(buf, sizeof(buf), '\n', lra);
 	}
 
 	// QVM snprintf ignores the buffer size. This format needs at most 87 bytes including the NUL.
