@@ -154,7 +154,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - uses: ammaraskar/msvc-problem-matcher@541aa4360062d76d9620af6b8bd35cfa0c5ef19f # Node.js 24, pending a tagged release
+      - uses: ammaraskar/msvc-problem-matcher@47189a176388253d16c6f0b79eee6274512b761a # Node.js 24, pending a tagged release
 
       - name: Build
         run: |
