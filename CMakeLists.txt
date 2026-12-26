@@ -212,10 +212,8 @@ else()
 		target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
 	endif()
 
-	# Do not allow undefined symbols while linking.
-	if(APPLE)
-		target_link_options(${PROJECT_NAME} PRIVATE "-Wl,-undefined,error")
-	else()
+	# Apple's linker already rejects undefined symbols by default.
+	if(NOT APPLE)
 		target_link_options(${PROJECT_NAME} PRIVATE "-Wl,--no-undefined")
 	endif()
 	target_link_libraries(${PROJECT_NAME} PRIVATE m) # Link with libm.
