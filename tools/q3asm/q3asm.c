@@ -205,7 +205,7 @@ int symtablelen = SYM_HASHTABLE_SIZE;
 hashtable_t symtable;
 hashtable_t optable;
 
-byte		jbitmap[MAX_IMAGE];
+static byte	jbitmap[MAX_IMAGE];
 segment_t	segment[NUM_SEGMENTS];
 segment_t	*currentSegment;
 
