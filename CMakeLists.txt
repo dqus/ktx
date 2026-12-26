@@ -20,7 +20,7 @@ option(CSQC_SUPPORT "Build with CSQC support (csprogs.dat and sv_antilag 1)" ON)
 option(BUILD_CSPROGS "Compile csprogs.dat in this build, which needs fteqcc" ON)
 # Build with AddressSanitizer and UndefinedBehaviorSanitizer, for debugging only.
 option(SANITIZE "Build with -fsanitize=address,undefined" OFF)
-option(KTX_WARNINGS_AS_ERRORS "Treat KTX build warnings as errors" OFF)
+option(KTX_WARNINGS_AS_ERRORS "Treat KTX build warnings as errors" "$ENV{KTX_WARNINGS_AS_ERRORS}")
 
 # Apply to qwprogs and the bundled q3asm. The external tools build separately.
 if(KTX_WARNINGS_AS_ERRORS)
@@ -245,8 +245,20 @@ else()
 	message(STATUS "q3asm not found, compiling bundled q3asm.")
 	# EXCLUDE_FROM_ALL tells to not build tools if they does not required, for example if you build native library only.
 	add_subdirectory(tools/q3asm EXCLUDE_FROM_ALL)
-	set(QVM_LINKER "q3asm")
+	set(QVM_LINKER "$<TARGET_FILE:q3asm>")
 endif()
+
+# q3lcc ignores -Werror. Pass the whole command as one -D argument so
+# older CMake versions don't interpret q3lcc's -S as a source directory.
+function(qvm_command out)
+	if(KTX_WARNINGS_AS_ERRORS)
+		string(REPLACE ";" "\\;" args "${ARGN}")
+		set(${out} "${CMAKE_COMMAND}" "-DQVM_COMMAND=${args}" -P
+			"${CMAKE_CURRENT_SOURCE_DIR}/cmake/check-qvm.cmake" PARENT_SCOPE)
+	else()
+		set(${out} "${ARGN}" PARENT_SCOPE)
+	endif()
+endfunction()
 
 # Set up vars for QVM library.
 set(VM_DIR "vm")
@@ -276,10 +288,13 @@ foreach(file ${SRC_COMMON} ${SRC_VM})
 	get_filename_component(src_dir ${file} DIRECTORY)
 	file(RELATIVE_PATH QVM_RELINCDIR "${CMAKE_CURRENT_SOURCE_DIR}/${src_dir}" "${QVM_INCDIR}")
 	# Add command to compile c to asm.
+	qvm_command(compile ${QVM_COMPILER} ${QVM_C_FLAGS} -I${QVM_RELINCDIR}
+		"${CMAKE_CURRENT_SOURCE_DIR}/${file}" -o "${VM_DIR}/${file_asm}")
 	add_custom_target(${file_asm}
-		COMMAND ${QVM_COMPILER} ${QVM_C_FLAGS} -I${QVM_RELINCDIR} "${CMAKE_CURRENT_SOURCE_DIR}/${file}" -o "${VM_DIR}/${file_asm}"
+		COMMAND ${compile}
 		DEPENDS vmdir
 		SOURCES ${file}
+		VERBATIM
 	)
 endforeach()
 
@@ -290,7 +305,9 @@ file(APPEND ${QVM_LIST_FILE} "${VM_DIR}/${SRC_VM_SYSCALL}\n")
 # Print location of the file.
 message(STATUS ${QVM_LIST_FILE})
 # Add custom target for processing asm files and generating QVM library.
+qvm_command(assemble "${QVM_LINKER}" -m -f "${QVM_LIST_FILE}")
 add_custom_target(qvm
-	COMMAND ${QVM_LINKER} -m -f ${QVM_LIST_FILE}
+	COMMAND ${assemble}
 	DEPENDS ${SRC_ASM}
+	VERBATIM
 )

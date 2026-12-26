@@ -10,6 +10,9 @@ on:
   release:
     types: [published]
 
+env:
+  KTX_WARNINGS_AS_ERRORS: 'ON'
+
 jobs:
   build:
     runs-on: ubuntu-latest
