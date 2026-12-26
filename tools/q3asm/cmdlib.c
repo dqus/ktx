@@ -59,10 +59,11 @@ void Error( const char *error, ...)
 
 char *copystring( const char *s )
 {
-	int		len;
-	char	*b;
-	len = strlen( s ) + 1;
-	b = malloc( len );
+	size_t	len = strlen( s ) + 1;
+	char	*b = malloc( len );
+
+	if ( !b )
+		Error( "Out of memory copying string" );
 	memcpy( b, s, len );
 	return b;
 }
@@ -357,9 +358,12 @@ void DefaultExtension ( char *path, const char *extension )
 
 void    StripExtension ( char *path )
 {
-	int             length;
+	size_t	length = strlen(path);
 
-	length = strlen(path)-1;
+	if ( !length )
+		return;
+
+	length--;
 	while( length > 0 && path[length] != '.' )
 	{
 		length--;
