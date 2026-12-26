@@ -20,6 +20,21 @@ option(CSQC_SUPPORT "Build with CSQC support (csprogs.dat and sv_antilag 1)" ON)
 option(BUILD_CSPROGS "Compile csprogs.dat in this build, which needs fteqcc" ON)
 # Build with AddressSanitizer and UndefinedBehaviorSanitizer, for debugging only.
 option(SANITIZE "Build with -fsanitize=address,undefined" OFF)
+option(KTX_WARNINGS_AS_ERRORS "Treat KTX build warnings as errors" OFF)
+
+# Apply to qwprogs and the bundled q3asm. The external tools build separately.
+if(KTX_WARNINGS_AS_ERRORS)
+	if(CMAKE_VERSION VERSION_GREATER_EQUAL 3.24)
+		set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
+	elseif(MSVC)
+		add_compile_options(/WX)
+	else()
+		add_compile_options(-Werror)
+	endif()
+	if(CMAKE_VERSION VERSION_GREATER_EQUAL 4.0)
+		set(CMAKE_LINK_WARNING_AS_ERROR ON)
+	endif()
+endif()
 
 # Set where sources located.
 set(DIR_SRC "src")
