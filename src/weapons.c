@@ -715,7 +715,7 @@ void FireInstaBullet(vec3_t dir, deathType_t deathtype)
 
 	VectorCopy(self->s.v.origin, tmp);	//tmp = self->s.v.origin + '0 0 16';
 	tmp[2] += 16;
-	CoilgunTrail(tmp, src, self - world, iKey(self, "railcolor"));
+	CoilgunTrail(tmp, src, NUM_FOR_EDICT(self), iKey(self, "railcolor"));
 }
 
 /*
@@ -986,7 +986,7 @@ void W_FireShotgun(void)
 
 		if ((b == bullets) || (b == 1))
 		{
-			CoilgunTrail(o_src, g_globalvars.trace_endpos, self - world, color);
+			CoilgunTrail(o_src, g_globalvars.trace_endpos, NUM_FOR_EDICT(self), color);
 		}
 	}
 

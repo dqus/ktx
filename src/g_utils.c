@@ -32,16 +32,14 @@ void BotsSoundMadeEvent(gedict_t *entity);
 
 int NUM_FOR_EDICT(gedict_t *e)
 {
-	int b;
+	ptrdiff_t index = e - g_edicts;
 
-	b = e - g_edicts;
-
-	if ((b < 0) || (b >= MAX_EDICTS))
+	if ((index < 0) || (index >= MAX_EDICTS))
 	{
 		DebugTrap("NUM_FOR_EDICT: bad pointer");
 	}
 
-	return b;
+	return (int)index;
 }
 
 void g_random_seed(int seed) {
