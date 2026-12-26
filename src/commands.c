@@ -8178,7 +8178,7 @@ void mv_playback(void)
 	gedict_t *pb_ent = self->pb_ent;
 	float scale;
 	int s, i;
-	plrfrm_t *ftmp, *fp;
+	plrfrm_t *fp;
 
 	if (!mv_is_playback())
 	{
@@ -8197,20 +8197,15 @@ void mv_playback(void)
 	self->pb_time += (g_globalvars.time - self->pb_old_time) * scale;
 	self->pb_old_time = g_globalvars.time;
 
-	fp = ftmp = &(self->plrfrms[self->pb_frame]);
-
-	for (i = self->pb_frame + 1; i < self->rec_count; i++)
+	for (i = self->pb_frame; i + 1 < self->rec_count; i++)
 	{
-		ftmp = &(self->plrfrms[i]);
-		if (ftmp->time > self->pb_time)
+		if (self->plrfrms[i + 1].time > self->pb_time)
 		{
 			break;
 		}
-
-		fp = ftmp;
 	}
 
-	i = fp - self->plrfrms;
+	fp = &self->plrfrms[i];
 
 	if ((i == self->pb_frame) || (fp->time > self->pb_time))
 	{
