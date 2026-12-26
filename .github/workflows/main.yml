@@ -58,7 +58,7 @@ jobs:
       image: "debian:stable"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: ktx
 
@@ -68,15 +68,15 @@ jobs:
           apt-get -qq install build-essential cmake ninja-build ${{ join(matrix.packages, ' ') }}
 
       - name: Get number of CPU cores
-        uses: SimenB/github-actions-cpu-cores@v2
+        uses: SimenB/github-actions-cpu-cores@v3
         id: cpu-cores
         if: matrix.target == 'qvm'
 
-      - uses: ammaraskar/gcc-problem-matcher@0.3.0
+      - uses: ammaraskar/gcc-problem-matcher@cb2e3f949c41b7818628f35f8484a9b0acf90cf9 # Node.js 24, pending a tagged release
         if: matrix.target != 'qvm'
 
       - name: Checkout q3lcc
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: ec-/q3lcc
           path: q3lcc
@@ -95,7 +95,7 @@ jobs:
           mv build/*/qwprogs.* ..
         working-directory: ktx
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: qwprogs-${{ matrix.target }}
           path: |
@@ -110,7 +110,7 @@ jobs:
       image: "debian:stable"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: ktx
 
@@ -126,7 +126,7 @@ jobs:
           mv build/csprogs/csprogs.dat build/csprogs/csprogs.lno ..
         working-directory: ktx
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: csprogs
           path: |
@@ -138,9 +138,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - uses: ammaraskar/gcc-problem-matcher@0.3.0
+      - uses: ammaraskar/gcc-problem-matcher@cb2e3f949c41b7818628f35f8484a9b0acf90cf9 # Node.js 24, pending a tagged release
 
       - name: Build
         run: |
@@ -152,9 +152,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - uses: ammaraskar/msvc-problem-matcher@0.3.0
+      - uses: ammaraskar/msvc-problem-matcher@541aa4360062d76d9620af6b8bd35cfa0c5ef19f # Node.js 24, pending a tagged release
 
       - name: Build
         run: |
@@ -166,9 +166,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - uses: ammaraskar/gcc-problem-matcher@0.3.0
+      - uses: ammaraskar/gcc-problem-matcher@cb2e3f949c41b7818628f35f8484a9b0acf90cf9 # Node.js 24, pending a tagged release
 
       - name: Build
         run: |
@@ -180,9 +180,9 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - uses: ammaraskar/gcc-problem-matcher@0.3.0
+      - uses: ammaraskar/gcc-problem-matcher@cb2e3f949c41b7818628f35f8484a9b0acf90cf9 # Node.js 24, pending a tagged release
 
       - name: Build
         run: |
@@ -196,7 +196,7 @@ jobs:
     if: github.repository == 'QW-Group/ktx' && ((github.event_name == 'push' && github.ref == 'refs/heads/master') || github.event_name == 'release')
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: ktx
 
@@ -207,7 +207,7 @@ jobs:
         working-directory: ktx
 
       - name: Download Artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
 
       - name: Collect GitHub release artifacts
         run: |
@@ -226,7 +226,7 @@ jobs:
         if: github.event_name == 'release'
 
       - name: Attach artifacts to GitHub release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v3
         with:
           files: ${{ env.GITHUB_ARTIFACTS }}/*
         env:
